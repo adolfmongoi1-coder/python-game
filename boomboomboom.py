@@ -2,9 +2,6 @@ import asyncio
 import random
 import pygame
 
-# ---------------------------------------------------------------------------
-# Konfiguracja poziomów trudności i palety kolorów
-# ---------------------------------------------------------------------------
 LEVELS = {
     "Łatwy": (10, 10, 12),
     "Średni": (14, 14, 28),
@@ -146,7 +143,6 @@ class MinesweeperGame:
             if (r, c) not in forbidden
         ]
 
-        # Awaryjnie, gdyby plansza była bardzo mała względem liczby min
         if len(candidates) < self.mine_count:
             candidates = [
                 (r, c)
@@ -200,7 +196,6 @@ class MinesweeperGame:
         self.won = True
         self.game_over = True
         self.timer_running = False
-        # Automatycznie oznacz pozostałe miny flagami dla ładnego efektu
         for r in range(self.rows):
             for c in range(self.cols):
                 if self.grid[r][c].has_mine:
@@ -273,7 +268,6 @@ class MinesweeperGame:
         w = self.screen.get_width()
         rects: dict[str, pygame.Rect] = {}
 
-        # Przyciski poziomów u góry
         lvl_w = 72
         lvl_h = 24
         gap = 6
@@ -283,7 +277,6 @@ class MinesweeperGame:
             rx = start_x + idx * (lvl_w + gap)
             rects[f"level:{name}"] = pygame.Rect(rx, 8, lvl_w, lvl_h)
 
-        # Przycisk Restart po prawej w dolnej części HUD
         restart_rect = pygame.Rect(w - PADDING - 92, 38, 92, 30)
         rects["restart"] = restart_rect
         return rects
@@ -345,12 +338,10 @@ class MinesweeperGame:
         pole_x = cx - 4
         top_y = cy - 9
         bot_y = cy + 9
-
-        # Maszt i podstawa
+        
         pygame.draw.line(surface, PALETTE["text_main"], (pole_x, top_y), (pole_x, bot_y), 2)
         pygame.draw.line(surface, PALETTE["text_main"], (pole_x - 5, bot_y), (pole_x + 5, bot_y), 2)
 
-        # Chorągiewka
         flag_poly = [(pole_x, top_y), (cx + 8, top_y + 4), (pole_x, top_y + 9)]
         pygame.draw.polygon(surface, PALETTE["flag"], flag_poly)
 
@@ -359,7 +350,6 @@ class MinesweeperGame:
         radius = 8
         color = (255, 230, 230) if exploded else (28, 30, 36)
 
-        # Kolce miny
         for angle_deg in (0, 45, 90, 135):
             import math
 
@@ -381,7 +371,6 @@ class MinesweeperGame:
 
         buttons = self._button_rects()
 
-        # Przyciski wyboru poziomu
         for name in LEVELS:
             key = f"level:{name}"
             rect = buttons[key]
@@ -394,13 +383,11 @@ class MinesweeperGame:
             txt = self.font_btn.render(name, True, PALETTE["text_main"])
             self.screen.blit(txt, txt.get_rect(center=rect.center))
 
-        # Licznik min/flag po lewej
         rem = self._remaining_flags()
         rem_color = PALETTE["lose"] if rem < 0 else PALETTE["text_main"]
         flags_txt = self.font_hud.render(f"Miny: {rem:02d}", True, rem_color)
         self.screen.blit(flags_txt, (PADDING, 41))
 
-        # Licznik czasu na środku / komunikat końca gry
         seconds_int = min(999, int(self.elapsed_seconds))
         time_txt = self.font_hud.render(f"Czas: {seconds_int:03d}s", True, PALETTE["text_main"])
         time_rect = time_txt.get_rect(center=(w // 2 - 20, 53))
@@ -411,12 +398,10 @@ class MinesweeperGame:
             status_col = PALETTE["win"] if self.won else PALETTE["lose"]
             status_txt = self.font_banner.render(status_str, True, status_col)
             status_rect = status_txt.get_rect(midleft=(time_rect.right + 14, 53))
-            # Jeśli nie mieści się obok czasu, rysuj tuż przy przycisku Restart
             if status_rect.right > buttons["restart"].left - 6:
                 status_rect.midright = (buttons["restart"].left - 8, 53)
             self.screen.blit(status_txt, status_rect)
 
-        # Przycisk Restart
         r_rect = buttons["restart"]
         r_bg = PALETTE["btn_hover"] if self.hover_button == "restart" else PALETTE["btn_bg"]
         pygame.draw.rect(self.screen, r_bg, r_rect, border_radius=6)
@@ -454,7 +439,6 @@ class MinesweeperGame:
                             )
                             self.screen.blit(num_surf, num_surf.get_rect(center=rect.center))
                 else:
-                    # Delikatny cień pod nieodsłoniętym kafelkiem
                     shadow_rect = rect.move(0, 2)
                     pygame.draw.rect(
                         self.screen, PALETTE["hidden_shadow"], shadow_rect, border_radius=6
@@ -463,7 +447,6 @@ class MinesweeperGame:
                     tile_bg = PALETTE["hidden_hover"] if is_hovered else PALETTE["hidden"]
                     pygame.draw.rect(self.screen, tile_bg, rect, border_radius=6)
 
-                    # Błędna flaga po przegranej
                     if self.game_over and not self.won and cell.flagged and not cell.has_mine:
                         pygame.draw.rect(self.screen, PALETTE["wrong_flag"], rect, border_radius=6)
                         self._draw_flag(self.screen, rect)
